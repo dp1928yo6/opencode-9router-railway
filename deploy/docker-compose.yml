@@ -1,0 +1,23 @@
+services:
+  nine-router:
+    image: decolua/9router:latest
+    container_name: nine-router
+    restart: unless-stopped
+    ports:
+      - "20128:20128"
+    environment:
+      INITIAL_PASSWORD: ${INITIAL_PASSWORD:?set INITIAL_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      AUTH_COOKIE_SECURE: "false"
+      DATA_DIR: /app/data
+    volumes:
+      - 9router-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  9router-data:

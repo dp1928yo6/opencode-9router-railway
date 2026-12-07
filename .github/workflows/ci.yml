@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: syntax of the shell scripts
+        run: |
+          bash -n scripts/9router.sh
+          bash -n tests/smoke.sh
+
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck -S warning scripts/9router.sh tests/smoke.sh
+
+      - name: compose, railway and provider files parse
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 tests/config-check.py
+
+  smoke:
+    # Runs a real completion through a deployed 9Router. Needs the two
+    # repository secrets NINE_ROUTER_URL and NINE_ROUTER_PASSWORD; the step
+    # is skipped (green) when they are absent.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: smoke test the deployment
+        env:
+          NINE_ROUTER_URL: ${{ secrets.NINE_ROUTER_URL }}
+          NINE_ROUTER_PASSWORD: ${{ secrets.NINE_ROUTER_PASSWORD }}
+        run: |
+          if [ -z "${NINE_ROUTER_URL:-}" ] || [ -z "${NINE_ROUTER_PASSWORD:-}" ]; then
+            echo "NINE_ROUTER_URL / NINE_ROUTER_PASSWORD are not set: skipping"
+            exit 0
+          fi
+          ./tests/smoke.sh

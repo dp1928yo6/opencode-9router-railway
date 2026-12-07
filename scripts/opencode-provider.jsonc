@@ -1,0 +1,24 @@
+// OpenCode 2.x config: point OpenCode at your 9Router gateway.
+// Location inside the Railway container of template opencode-3:
+//   /data/home/.config/opencode/opencode.json
+// (or anywhere, if you start opencode with OPENCODE_CONFIG pointing at it)
+// Model refs look like <provider>/<model-id>: 9router/free-deepseek
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "9router": {
+      "name": "9Router",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "env": ["NINE_ROUTER_API_KEY"],
+      "settings": {
+        "baseURL": "https://YOUR-9ROUTER.up.railway.app/v1"
+      },
+      "models": {
+        "free-deepseek": { "name": "DeepSeek V4.1 Flash (free)" },
+        "free-mimo": { "name": "MiMo V2.6 Flash (free)" },
+        "free-big-pickle": { "name": "Big Pickle (free)" },
+        "zen/glm-5.3-flash": { "name": "GLM 5.3 Flash (paid Zen key)" }
+      }
+    }
+  }
+}
